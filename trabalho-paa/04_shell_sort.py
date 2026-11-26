@@ -1,81 +1,83 @@
 import random
-import sys
 import time
 
 
-def shell_sort(arr):
-    n = len(arr)
+def shell_sort(vetor):
+    n = len(vetor)
     h = 1
+
+    # Sequência de Knuth (h = 3*h + 1)
     while (h * 3 + 1) < n:
         h = 3 * h + 1
 
     while h > 0:
         for i in range(h, n):
-            aux = arr[i]
+            aux = vetor[i]
             j = i
-            while j >= h and arr[j - h] > aux:
-                arr[j] = arr[j - h]
+
+            while j >= h and vetor[j - h] > aux:
+                vetor[j] = vetor[j - h]
                 j -= h
-            arr[j] = aux
+
+            vetor[j] = aux
+
         h //= 3
-    return arr
 
 
-def gerar_lista(opcao, tamanho):
-    if opcao == "1":
-        return "Crescente", list(range(1, tamanho + 1))
-    elif opcao == "2":
-        return "Decrescente", list(range(tamanho, 0, -1))
-    elif opcao == "3":
-        lista = list(range(1, tamanho + 1))
-        random.seed(42)
-        random.shuffle(lista)
-        return "Aleatória", lista
-    else:
-        raise ValueError("Opção inválida! Escolha 1, 2 ou 3.")
-
-
-def executar_teste():
-    print("=" * 55)
-    print(f"ALGORITMO: Shell Sort")
-    print("=" * 55)
-    print("Escolha o tipo de lista para o teste:")
-    print("1. Crescente")
-    print("2. Decrescente")
-    print("3. Aleatória")
-
-    opcao = input("Opção (1/2/3): ").strip()
-    if opcao not in ("1", "2", "3"):
-        print("Erro: Opção inválida. Encerrando.")
-        return
-
+def main():
     try:
-        tamanho = int(input("Digite a quantidade de itens da lista: ").strip())
+        tamanho = int(input("Digite a quantidade de dados (ex: 5000): "))
         if tamanho <= 0:
-            print("Erro: A quantidade deve ser maior que zero.")
+            print("Erro: a quantidade deve ser maior que zero.")
             return
     except ValueError:
-        print("Erro: Digite um número inteiro válido.")
+        print("Quantidade inválida! Digite apenas números inteiros.")
         return
 
-    nome_lista, lista = gerar_lista(opcao, tamanho)
-    esperado = sorted(lista)
+    print("\nEscolha o tipo de entrada:")
+    print("1 - Aleatório")
+    print("2 - Crescente")
+    print("3 - Decrescente")
+    opcao = input("Opção (1, 2 ou 3): ").strip()
 
-    print(f"\nOrdenando lista {nome_lista} com {tamanho} itens...")
+    # Semente fixa para garantir reprodutibilidade nos testes aleatórios
+    random.seed(42)
+
+    if opcao == "1":
+        tipo_entrada = "Aleatório"
+        dados = [random.randint(1, tamanho * 10) for _ in range(tamanho)]
+    elif opcao == "2":
+        tipo_entrada = "Crescente"
+        dados = list(range(1, tamanho + 1))
+    elif opcao == "3":
+        tipo_entrada = "Decrescente"
+        dados = list(range(tamanho, 0, -1))
+    else:
+        print("Opção inválida!")
+        return
+
+    # Gabarito gerado fora do cronômetro para validar a ordenação depois
+    gabarito = sorted(dados)
+
+    # Inicia o contador
     inicio = time.perf_counter()
-    resultado = shell_sort(lista)
+
+    shell_sort(dados)
+
+    # Finaliza o contador
     fim = time.perf_counter()
+    tempo_total = fim - inicio
 
-    assert resultado == esperado, "Erro: A lista não foi ordenada corretamente!"
+    # Validação da corretude
+    if dados != gabarito:
+        print("Erro: o vetor não foi ordenado corretamente.")
+        return
 
-    tempo_ms = (fim - inicio) * 1000
-    print("=" * 55)
-    print(f"Resultado (Shell Sort):")
-    print(f"Tipo de lista     : {nome_lista}")
-    print(f"Quantidade de itens: {tamanho}")
-    print(f"Tempo de execução : {tempo_ms:.4f} ms ({tempo_ms / 1000:.6f} s)")
-    print("=" * 55)
+    print(
+        f"\nEntrada: {tipo_entrada} | Tamanho: {tamanho} | Tempo: {tempo_total:.6f}s"
+    )
+    print("Status: Ordenado com sucesso!")
 
 
 if __name__ == "__main__":
-    executar_teste()
+    main()
