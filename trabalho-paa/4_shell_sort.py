@@ -1,7 +1,6 @@
 import random
 import time
 
-
 def shell_sort(vetor):
     n = len(vetor)
     h = 1
